@@ -1,0 +1,40 @@
+# Local stack: PostgreSQL (the warehouse dbt builds into) + Metabase (dashboards).
+# Start:  docker compose up -d     Stop: docker compose down
+# Data survives `down` because it lives in named volumes; `down -v` deletes it.
+
+services:
+  postgres:
+    image: postgres:16.16                # pinned so every run uses the same version
+    container_name: olist-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}    # values come from .env (gitignored)
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"   # host:container, reachable only from this PC
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  metabase:
+    image: metabase/metabase:v0.65.8.3
+    container_name: olist-metabase
+    environment:
+      MB_DB_FILE: /metabase-data/metabase.db   # Metabase's own settings/dashboards, kept in a volume
+    ports:
+      - "127.0.0.1:${METABASE_PORT:-3000}:3000"
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+  metabase_data:
