@@ -40,3 +40,79 @@ models:
         description: Delivery date promised to the customer.
         data_tests:
           - not_null
+
+  - name: stg_olist__order_items
+    description: One row per item in an order. The key is order_id plus order_item_number.
+    data_tests:
+      - unique:
+          name: unique_stg_olist__order_items_key
+          arguments:
+            column_name: "order_id || '-' || order_item_number"
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__orders')
+                field: order_id
+      - name: order_item_number
+        description: Position of the item within its order, starting at 1.
+        data_tests:
+          - not_null
+      - name: product_id
+        data_tests:
+          - not_null
+      - name: seller_id
+        data_tests:
+          - not_null
+      - name: shipping_limit_at
+        description: Deadline for the seller to hand the item to the carrier.
+      - name: price
+        description: Item price, without freight.
+        data_tests:
+          - not_null
+      - name: freight_value
+        description: Freight charged for this item. Can be 0.
+        data_tests:
+          - not_null
+
+  - name: stg_olist__order_payments
+    description: One row per payment towards an order. The key is order_id plus payment_number.
+    data_tests:
+      - unique:
+          name: unique_stg_olist__order_payments_key
+          arguments:
+            column_name: "order_id || '-' || payment_number"
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__orders')
+                field: order_id
+      - name: payment_number
+        description: Position of the payment within its order, starting at 1.
+        data_tests:
+          - not_null
+      - name: payment_type
+        description: >
+          How the customer paid. The allowed values were taken from the data,
+          including not_defined, which appears only on a few payments of 0.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - credit_card
+                  - boleto
+                  - voucher
+                  - debit_card
+                  - not_defined
+      - name: installments
+        description: Number of instalments the customer chose.
+      - name: payment_value
+        description: Amount paid. Can be 0.
+        data_tests:
+          - not_null

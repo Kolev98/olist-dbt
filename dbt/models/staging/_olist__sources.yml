@@ -7,3 +7,7 @@ sources:
     tables:
       - name: orders
         description: One row per order.
+      - name: order_items
+        description: One row per item in an order.
+      - name: order_payments
+        description: One row per payment made towards an order.
