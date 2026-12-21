@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: int_order_totals
+    description: What each order cost, items plus freight. Orders without items are not listed.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_order_payments
+    description: What was paid for each order, all payments added up. Orders without payments are not listed.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null

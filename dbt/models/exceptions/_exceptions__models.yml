@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: exc_payment_mismatches
+    description: >
+      Orders where the payments differ from items plus freight by more than
+      payment_tolerance (set in dbt_project.yml). One row per order.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: reason_code
+        description: >
+          What is wrong, as seen in the data, not a proven cause.
+          paid_without_items: payment but no items.
+          no_payment: items but no payment.
+          underpaid: paid less than the order total.
+          overpaid_with_installments: paid more, in instalments.
+          overpaid_other: paid more, without instalments.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - paid_without_items
+                  - no_payment
+                  - underpaid
+                  - overpaid_with_installments
+                  - overpaid_other
+      - name: difference
+        description: Total paid minus order total. Positive means overpaid.

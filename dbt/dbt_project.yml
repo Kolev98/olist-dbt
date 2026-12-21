@@ -5,7 +5,16 @@ profile: olist          # which connection in profiles.yml to use
 flags:
   send_anonymous_usage_stats: false
 
+vars:
+  # Largest difference between payments and order total that counts as rounding.
+  # The biggest rounding difference in the data is 0.04.
+  payment_tolerance: 0.05
+
 models:
   olist:
     staging:
       +materialized: view   # staging only renames and casts, so there is nothing worth storing
+    intermediate:
+      +materialized: view
+    exceptions:
+      +materialized: table  # a stored list of problem rows to look into
