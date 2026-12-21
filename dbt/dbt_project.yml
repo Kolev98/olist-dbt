@@ -1,0 +1,11 @@
+name: olist
+version: "1.0.0"
+profile: olist          # which connection in profiles.yml to use
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  olist:
+    staging:
+      +materialized: view   # staging only renames and casts, so there is nothing worth storing

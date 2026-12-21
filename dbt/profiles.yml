@@ -1,0 +1,14 @@
+# Connection settings. No secrets here: values come from .env in the project root.
+olist:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      # 127.0.0.1, not localhost: Windows tries IPv6 first for localhost, about 2s per connection
+      host: "{{ env_var('POSTGRES_HOST', '127.0.0.1') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | as_number }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      schema: analytics     # everything dbt builds goes here, apart from raw
+      threads: 4

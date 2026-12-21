@@ -7,3 +7,7 @@ data/raw/
 # python
 .venv/
 __pycache__/
+
+# dbt output (compiled SQL and logs)
+target/
+logs/

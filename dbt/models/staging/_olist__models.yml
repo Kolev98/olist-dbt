@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_olist__orders
+    description: One row per order, with clear column names and real date types.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        data_tests:
+          - not_null
+      - name: order_status
+        description: Current status of the order. The allowed values were taken from the data.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - created
+                  - approved
+                  - invoiced
+                  - processing
+                  - shipped
+                  - delivered
+                  - unavailable
+                  - canceled
+      - name: purchased_at
+        data_tests:
+          - not_null
+      - name: approved_at
+        description: Empty when the source has no approval time.
+      - name: delivered_to_carrier_at
+        description: Empty when the source has no carrier handover time.
+      - name: delivered_to_customer_at
+        description: Empty when the source has no delivery time.
+      - name: estimated_delivery_date
+        description: Delivery date promised to the customer.
+        data_tests:
+          - not_null

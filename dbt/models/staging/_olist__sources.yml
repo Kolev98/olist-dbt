@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: olist
+    description: Olist CSVs loaded unchanged by scripts/load_raw.py. Every column is text.
+    schema: raw
+    tables:
+      - name: orders
+        description: One row per order.
