@@ -101,4 +101,6 @@ The problem orders are then in `analytics.exc_payment_mismatches`.
 
 The data is the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), published on Kaggle under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The CSV files are not part of this repository.
 
+The code is under the [MIT license](LICENSE). That covers the code only; the data keeps its own license.
+
 I built this project with Claude Code as an AI pair programmer. I set the goals, made the decisions, and reviewed and tested the work.
