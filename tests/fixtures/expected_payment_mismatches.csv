@@ -1,0 +1,9 @@
+order_id,reason_code,difference
+0010dedd556712d7bb69a19cb7bbd37a,paid_without_items,111.12
+00789ce015e7e5791c7914f32bb4fad4,overpaid_with_installments,21.98
+00d0ffd14774da775ac832ba8520510f,paid_without_items,134.49
+051fcda88d997d3ff86012da2a556342,underpaid,-4.90
+05d5a67b06f86425711075939a164657,overpaid_other,0.61
+35de4050331c6c644cddc86f4f2d0d64,paid_without_items,105.87
+8272b63d03f5f79c56e9e4120aec44ef,underpaid,-0.06
+bfbd0f9bdef84302105ad712db648a6c,no_payment,-143.46

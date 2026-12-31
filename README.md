@@ -1,5 +1,7 @@
 # Olist data quality with dbt and PostgreSQL
 
+[![CI](https://github.com/Kolev98/olist-dbt/actions/workflows/ci.yml/badge.svg)](https://github.com/Kolev98/olist-dbt/actions/workflows/ci.yml)
+
 This project loads about 100,000 real e-commerce orders into PostgreSQL, cleans them with dbt, and checks one business rule: **do the payments for each order add up to what the order cost?**
 
 For 1,033 of the 99,441 orders they don't. Those orders are kept in a table of their own, each with a reason, instead of being filtered out.
@@ -63,6 +65,18 @@ None of these were changed or removed.
 
 A normal run ends with 36 passes, 1 warning (the payment rule) and no errors.
 
+### CI
+
+On every push and pull request, GitHub Actions starts an empty PostgreSQL, loads [28 real orders](tests/fixtures/README.md) and runs all models and tests on them. The orders were chosen to cover every reason code, order status and payment type.
+
+CI then compares `exc_payment_mismatches` with a list of the 8 orders that should be in it. The dbt tests can't do this: with a deliberate bug that made the model miss 3 of the 8, dbt still ended with 36 passes and 1 warning.
+
+You can load the same sample without a Kaggle account. It replaces whatever is in the `raw` tables:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/load_raw.py --data-dir tests/fixtures
+```
+
 ## Run it yourself
 
 You need Docker, Python 3.13 and a free Kaggle account. The commands are for Windows PowerShell.
@@ -99,8 +113,8 @@ The problem orders are then in `analytics.exc_payment_mismatches`.
 
 ## Credits and license
 
-The data is the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), published on Kaggle under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The CSV files are not part of this repository.
+The data is the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), published on Kaggle under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). This repository contains only a 28-order sample of it, in `tests/fixtures/`, under the same license.
 
-The code is under the [MIT license](LICENSE). That covers the code only; the data keeps its own license.
+The code is under the [MIT license](LICENSE). That covers the code only; the data, including the sample, keeps its own license.
 
 I built this project with Claude Code as an AI pair programmer. I set the goals, made the decisions, and reviewed and tested the work.

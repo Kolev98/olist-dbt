@@ -1,11 +1,13 @@
 """Load the Olist CSVs into the `raw` schema and check that no rows were lost.
 
-Usage: python scripts/load_raw.py
+Usage: python scripts/load_raw.py [--data-dir FOLDER]
+The CSVs are read from data/raw unless another folder is given.
 
 Safe to rerun: each table is emptied and reloaded. Everything happens in one
 transaction, so if any row count is wrong, nothing is changed in the database.
 """
 
+import argparse
 import csv
 import os
 import sys
@@ -58,10 +60,17 @@ def load_table(cur, table, path, header):
     return cur.fetchone()[0]
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="Load the Olist CSVs into the raw schema.")
+    parser.add_argument("--data-dir", type=Path, default=RAW_DIR, help="folder with the CSVs (default: data/raw)")
+    return parser.parse_args()
+
+
 def main():
-    missing = [name for name in TABLES.values() if not (RAW_DIR / name).is_file()]
+    data_dir = parse_args().data_dir
+    missing = [name for name in TABLES.values() if not (data_dir / name).is_file()]
     if missing:
-        sys.exit(f"Missing in {RAW_DIR}: {', '.join(missing)}")
+        sys.exit(f"Missing in {data_dir}: {', '.join(missing)}")
 
     load_dotenv(PROJECT_ROOT / ".env")
     conn = psycopg2.connect(
@@ -79,7 +88,7 @@ def main():
             cur.execute("create schema if not exists raw")
             print(f"{'table':<36}{'csv rows':>10}{'db rows':>10}  result")
             for table, filename in TABLES.items():
-                path = RAW_DIR / filename
+                path = data_dir / filename
                 header, csv_rows = read_header_and_count(path)
                 db_rows = load_table(cur, table, path, header)
                 ok = csv_rows == db_rows
